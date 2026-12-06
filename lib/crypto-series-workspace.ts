@@ -87,6 +87,46 @@ export function getCryptoWorkspaceSelectionId(selection: CryptoWorkspaceSelectio
   return `${selection.scope}:${selection.asset.toUpperCase()}:${selection.key}`
 }
 
+export function getDefaultCryptoWorkspaceSelections(asset: string): CryptoWorkspaceSelection[] {
+  const normalizedAsset = (asset || "BTC").toUpperCase()
+  const isBtc = normalizedAsset === "BTC"
+  const tail: CryptoWorkspaceSelection[] = isBtc
+    ? [
+        { asset: "BTC", key: "mayerMultiple", scope: "bitcoin" },
+        { asset: "BTC", key: "miningComprehensiveCost", scope: "bitcoin" },
+      ]
+    : [
+        { asset: normalizedAsset, key: "btcRealizedVol30d", scope: "instrument" },
+        { asset: "GLOBAL", key: "defiTvl", scope: "global" },
+      ]
+
+  return [
+    { asset: normalizedAsset, key: "btcPrice", scope: "instrument" },
+    { asset: normalizedAsset, key: "ema200", scope: "instrument" },
+    { asset: normalizedAsset, key: "btcDrawdown", scope: "instrument" },
+    { asset: normalizedAsset, key: "btcVolumeUsd", scope: "instrument" },
+    { asset: "GLOBAL", key: "stablecoinMcap", scope: "global" },
+    { asset: "GLOBAL", key: "nasdaq", scope: "global" },
+    { asset: "GLOBAL", key: "dxy", scope: "global" },
+    { asset: "GLOBAL", key: "us10y", scope: "global" },
+    { asset: "GLOBAL", key: "vix", scope: "global" },
+    { asset: "GLOBAL", key: "gold", scope: "global" },
+    { asset: normalizedAsset, key: "oi", scope: "instrument" },
+    { asset: normalizedAsset, key: "oiChangePct", scope: "instrument" },
+    { asset: normalizedAsset, key: "funding", scope: "instrument" },
+    { asset: normalizedAsset, key: "basis", scope: "instrument" },
+    { asset: normalizedAsset, key: "cvd", scope: "instrument" },
+    { asset: normalizedAsset, key: "liqLong", scope: "instrument" },
+    { asset: "GLOBAL", key: "dvol", scope: "global" },
+    { asset: "GLOBAL", key: "fng", scope: "global" },
+    ...tail,
+  ]
+}
+
+export function getDefaultCryptoHistoryKeys(asset: string): string[] {
+  return Array.from(new Set(getDefaultCryptoWorkspaceSelections(asset).map((selection) => selection.key)))
+}
+
 export function normalizeCryptoHistorySeries(
   series: CryptoHistorySeries,
   mode: CryptoComparisonMode,

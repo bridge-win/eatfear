@@ -942,7 +942,7 @@ async function okxLiquidationDaily(
   const countByDay = new Map<number, number>()
   let after: string | null = window && window.endMs < Date.now() ? String(window.endMs + 1) : null
 
-  for (let page = 0; page < 30; page++) {
+  for (let page = 0; page < 10; page++) {
     /* OKX rejects instId-only queries (code 50015): this endpoint requires
        the underlying (uly) instead. */
     const params = new URLSearchParams({
@@ -1316,11 +1316,6 @@ const MANIPULATION_KEYS = [
 ] as const
 
 const STRICT_RANGE_COVERAGE_KEYS = new Set<string>([
-  "oi",
-  "oiChangePct",
-  "oiReturnZ",
-  "ls",
-  "contractLs",
   ...TOP_TRADER_KEYS,
   ...MANIPULATION_KEYS,
   ...ORDERBOOK_KEYS,

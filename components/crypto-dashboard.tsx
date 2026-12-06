@@ -255,7 +255,7 @@ export function CryptoDashboard({
     instrumentsPayload.data?.instruments && instrumentsPayload.data.instruments.length > 0
       ? instrumentsPayload.data.instruments
       : FALLBACK_INSTRUMENTS
-  const cryptoHistory = useCryptoHistoryPayload(instId, range, historySelection, canHydrateDashboard)
+  const cryptoHistory = useCryptoHistoryPayload(instId, range, historySelection, true, tab === "realtime")
   const t = useT()
 
   const handleRangeChange = (next: TimeRangeSelectValue) => {

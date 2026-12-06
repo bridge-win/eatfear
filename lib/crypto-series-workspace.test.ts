@@ -4,6 +4,9 @@ import test from "node:test"
 import {
   getCryptoSeriesScope,
   getCryptoWorkspaceIndicators,
+  getCryptoWorkspaceSelectionId,
+  getDefaultCryptoHistoryKeys,
+  getDefaultCryptoWorkspaceSelections,
   normalizeCryptoHistorySeries,
 } from "./crypto-series-workspace.ts"
 
@@ -62,4 +65,45 @@ test("z-score comparison centers a series in the selected window", () => {
 
   const values = normalized.data.map((point) => point.value ?? 0)
   assert.ok(Math.abs(values.reduce((sum, value) => sum + value, 0)) < 1e-12)
+})
+
+test("default workspace selections return unique top-20 price drivers for BTC", () => {
+  const selections = getDefaultCryptoWorkspaceSelections("btc")
+  const keys = getDefaultCryptoHistoryKeys("btc")
+  const uniqueIds = new Set(selections.map(getCryptoWorkspaceSelectionId))
+
+  assert.equal(selections.length, 20)
+  assert.equal(uniqueIds.size, 20)
+  assert.equal(keys.length, 20)
+  assert.deepEqual(selections[0], { asset: "BTC", key: "btcPrice", scope: "instrument" })
+
+  for (const expectedKey of [
+    "stablecoinMcap",
+    "nasdaq",
+    "dxy",
+    "us10y",
+    "oi",
+    "funding",
+    "dvol",
+    "mayerMultiple",
+    "miningComprehensiveCost",
+  ]) {
+    assert.equal(keys.includes(expectedKey), true, `Expected ${expectedKey} in BTC top 20`)
+  }
+})
+
+test("default workspace selections adapt non-BTC assets without bitcoin-only series", () => {
+  const selections = getDefaultCryptoWorkspaceSelections("eth")
+  const keys = getDefaultCryptoHistoryKeys("eth")
+  const uniqueIds = new Set(selections.map(getCryptoWorkspaceSelectionId))
+
+  assert.equal(selections.length, 20)
+  assert.equal(uniqueIds.size, 20)
+  assert.equal(keys.length, 20)
+  assert.deepEqual(selections[0], { asset: "ETH", key: "btcPrice", scope: "instrument" })
+  assert.equal(selections.some((item) => item.scope === "bitcoin"), false)
+  assert.equal(keys.includes("mayerMultiple"), false)
+  assert.equal(keys.includes("miningComprehensiveCost"), false)
+  assert.equal(keys.includes("btcRealizedVol30d"), true)
+  assert.equal(keys.includes("defiTvl"), true)
 })

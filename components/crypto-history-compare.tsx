@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import useSWR from "swr"
 import { Check, Plus, Search, X } from "lucide-react"
 
@@ -15,20 +15,19 @@ import { getCryptoSeriesLabel } from "@/components/crypto-series-label"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { jsonFetcher, usePersistentSWR, writeStoredJson } from "@/lib/client-persistence"
-import { useDelayedIdleRender } from "@/lib/client-performance"
 import { DEFAULT_CRYPTO_HISTORY_REFRESH_MS, getEnabledCryptoIndicators } from "@/lib/crypto-indicator-config"
 import {
   getCryptoSeriesScope,
   getCryptoWorkspaceIndicators,
   getCryptoWorkspaceSelectionId,
+  getDefaultCryptoHistoryKeys,
+  getDefaultCryptoWorkspaceSelections,
   normalizeCryptoHistorySeries,
   type CryptoComparisonMode,
   type CryptoWorkspaceSelection,
 } from "@/lib/crypto-series-workspace"
 import { useT } from "@/lib/i18n"
 import { type CryptoHistoryInterval, type TimeRangeId } from "@/lib/time-range"
-
-const CRYPTO_INITIAL_HISTORY_LIMIT = 12
 
 const CROSS_SECTION_PRICE_KEY_BY_CCY: Readonly<Record<string, string>> = {
   ETH: "ethPrice",
@@ -180,7 +179,7 @@ export function useCryptoHistoryPayload(
   range: TimeRangeId,
   selection: CryptoHistorySelection,
   enabled = true,
-  initialLimit = CRYPTO_INITIAL_HISTORY_LIMIT,
+  loadAll = false,
 ): {
   payload: CryptoHistoryPayload | null
   loading: boolean
@@ -189,16 +188,20 @@ export function useCryptoHistoryPayload(
   const ccy = instId.split("-")[0] ?? "BTC"
   const selectionKey = `${selection.interval}:${selection.startMs ?? "preset"}:${selection.endMs ?? "now"}`
   const fullStorageKey = `crypto-history:${ccy}:${range}:${selectionKey}:full`
-  const priorityUrl = enabled && initialLimit > 0 ? buildCryptoHistoryUrl(ccy, range, selection, { limit: initialLimit }) : null
-  const restUrl = enabled ? buildCryptoHistoryUrl(ccy, range, selection, { offset: initialLimit }) : null
+  const priorityKeys = useMemo(() => getDefaultCryptoHistoryKeys(ccy), [ccy])
+  const priorityUrl = enabled ? buildCryptoHistoryUrl(ccy, range, selection, { keys: priorityKeys }) : null
+  const restUrl = enabled && loadAll ? buildCryptoHistoryUrl(ccy, range, selection) : null
   const priority = usePersistentSWR<CryptoHistoryPayload>(
-    `crypto-history:${ccy}:${range}:${selectionKey}:priority:${initialLimit}`,
+    `crypto-history:${ccy}:${range}:${selectionKey}:top20`,
     priorityUrl,
     jsonFetcher,
-    { revalidateIfStale: true },
+    {
+      revalidateIfStale: true,
+      refreshInterval: (payload) => payload?.refreshMs ?? DEFAULT_CRYPTO_HISTORY_REFRESH_MS,
+    },
   )
   const rest = usePersistentSWR<CryptoHistoryPayload>(
-    `crypto-history:${ccy}:${range}:${selectionKey}:rest:${initialLimit}`,
+    `crypto-history:${ccy}:${range}:${selectionKey}:all`,
     restUrl,
     jsonFetcher,
     {
@@ -207,18 +210,22 @@ export function useCryptoHistoryPayload(
   )
   const fullCache = usePersistentSWR<CryptoHistoryPayload>(fullStorageKey, null, jsonFetcher)
   const mergedPayload = useMemo(() => mergeCryptoHistoryPayloads(priority.data, rest.data), [priority.data, rest.data])
-  const hasCompleteNetworkPayload = priority.data !== undefined && rest.data !== undefined
-  const networkPayload = hasCompleteNetworkPayload ? mergedPayload : null
+  const hasCompleteNetworkPayload = loadAll
+    ? priority.data !== undefined && rest.data !== undefined
+    : priority.data !== undefined
+  const networkPayload = hasCompleteNetworkPayload ? (loadAll ? mergedPayload : priority.data ?? null) : null
   const payload = networkPayload ?? fullCache.data ?? priority.data ?? null
 
   useEffect(() => {
-    if (mergedPayload && hasCompleteNetworkPayload) writeStoredJson(fullStorageKey, mergedPayload)
-  }, [fullStorageKey, hasCompleteNetworkPayload, mergedPayload])
+    if (loadAll && mergedPayload && hasCompleteNetworkPayload) writeStoredJson(fullStorageKey, mergedPayload)
+  }, [fullStorageKey, hasCompleteNetworkPayload, loadAll, mergedPayload])
 
   const loading = payload
-    ? priority.isValidating || rest.isValidating || (!mergedPayload && !fullCache.data && rest.isLoading)
-    : fullCache.isLoading || priority.isLoading || rest.isLoading
-  const error = payload ? null : priority.error?.message ?? rest.error?.message ?? fullCache.error?.message ?? null
+    ? priority.isValidating || (loadAll && rest.isValidating)
+    : fullCache.isLoading || priority.isLoading || (loadAll && rest.isLoading)
+  const error = payload
+    ? null
+    : priority.error?.message ?? (loadAll ? rest.error?.message : undefined) ?? fullCache.error?.message ?? null
 
   return { payload, loading, error }
 }
@@ -238,19 +245,12 @@ const WORKSPACE_COLORS = [
   "rgb(244 63 94)",
   "rgb(34 197 94)",
   "rgb(234 88 12)",
+  "rgb(236 72 153)",
+  "rgb(59 130 246)",
 ] as const
 const WORKSPACE_CONFIG_BY_KEY = new Map(
   getEnabledCryptoIndicators().map((indicator) => [indicator.key, indicator]),
 )
-
-function defaultWorkspaceSelections(asset: string): CryptoWorkspaceSelection[] {
-  return [
-    { asset, key: "btcPrice", scope: "instrument" },
-    { asset, key: "oi", scope: "instrument" },
-    { asset, key: "circulatingSupply", scope: "instrument" },
-    { asset: "GLOBAL", key: "dxy", scope: "global" },
-  ]
-}
 
 function CurveCatalogPanel({
   assets,
@@ -412,22 +412,66 @@ export function CryptoHistoryCompare({
   )
   const [activeAsset, setActiveAsset] = useState(currentAsset)
   const [comparisonMode, setComparisonMode] = useState<CryptoComparisonMode>("indexed")
-  const [selections, setSelections] = useState<CryptoWorkspaceSelection[]>(() => defaultWorkspaceSelections(currentAsset))
+  const [selections, setSelections] = useState<CryptoWorkspaceSelection[]>(() =>
+    getDefaultCryptoWorkspaceSelections(currentAsset),
+  )
   const fetched = useCryptoHistoryPayload(instId, range, selection, controlledPayload === undefined)
   const payload = controlledPayload === undefined ? fetched.payload : controlledPayload
   const loading = controlledLoading ?? fetched.loading
   const error = controlledError ?? fetched.error
-  const canRenderCharts = useDelayedIdleRender(`${instId}:${range}:${payload ? "ready" : "empty"}`, 1_000, 500)
+  const previousAssetRef = useRef(currentAsset)
 
   useEffect(() => {
+    const previousAsset = previousAssetRef.current
+    if (previousAsset === currentAsset) return
+    previousAssetRef.current = currentAsset
     setActiveAsset(currentAsset)
     setSelections((previous) => {
+      const previousDefaults = getDefaultCryptoWorkspaceSelections(previousAsset).map(getCryptoWorkspaceSelectionId)
+      const currentIds = previous.map(getCryptoWorkspaceSelectionId)
+      const isUsingDefaults =
+        previousDefaults.length === currentIds.length &&
+        previousDefaults.every((id, index) => id === currentIds[index])
+      if (isUsingDefaults) {
+        return getDefaultCryptoWorkspaceSelections(currentAsset)
+      }
       const currentPriceId = getCryptoWorkspaceSelectionId({ asset: currentAsset, key: "btcPrice", scope: "instrument" })
       return previous.some((item) => getCryptoWorkspaceSelectionId(item) === currentPriceId)
         ? previous
         : [{ asset: currentAsset, key: "btcPrice", scope: "instrument" }, ...previous]
     })
   }, [currentAsset])
+
+  const defaultKeySet = useMemo(() => new Set(getDefaultCryptoHistoryKeys(currentAsset)), [currentAsset])
+  const loadedCurrentKeys = useMemo(
+    () => new Set((payload?.series ?? []).map((series) => series.key)),
+    [payload?.series],
+  )
+  const missingLocalKeys = useMemo(() => {
+    if (!payload) return []
+    const keys = new Set<string>()
+    for (const item of selections) {
+      if (item.asset !== "GLOBAL" && item.asset !== currentAsset) continue
+      if (!defaultKeySet.has(item.key) && !loadedCurrentKeys.has(item.key)) {
+        keys.add(item.key)
+      }
+    }
+    return Array.from(keys).sort()
+  }, [currentAsset, defaultKeySet, loadedCurrentKeys, payload, selections])
+
+  const missingLocalUrl = missingLocalKeys.length > 0
+    ? buildCryptoHistoryUrl(currentAsset, range, selection, { keys: missingLocalKeys })
+    : null
+  const extraLocal = useSWR<CryptoHistoryPayload>(
+    missingLocalUrl,
+    jsonFetcher,
+    { refreshInterval: DEFAULT_CRYPTO_HISTORY_REFRESH_MS },
+  )
+
+  const mergedCurrentPayload = useMemo(
+    () => mergeCryptoHistoryPayloads(payload ?? undefined, extraLocal.data) ?? payload,
+    [extraLocal.data, payload],
+  )
 
   const remoteRequests = useMemo(() => {
     const keysByAsset = new Map<string, Set<string>>()
@@ -452,8 +496,8 @@ export function CryptoHistoryCompare({
   )
 
   const data: AlignedHistoryData | null = useMemo(() => {
-    if (!canRenderCharts || !payload) return null
-    const payloadByAsset = new Map<string, CryptoHistoryPayload>([[currentAsset, payload]])
+    if (!mergedCurrentPayload) return null
+    const payloadByAsset = new Map<string, CryptoHistoryPayload>([[currentAsset, mergedCurrentPayload]])
     remoteRequests.forEach((request, index) => {
       const remotePayload = remote.data?.[index]
       if (remotePayload) payloadByAsset.set(request.asset, remotePayload)
@@ -506,12 +550,14 @@ export function CryptoHistoryCompare({
       ).sort((left, right) => left - right),
       groups,
     }
-  }, [canRenderCharts, comparisonMode, currentAsset, payload, remote.data, remoteRequests, selections, t])
+  }, [comparisonMode, currentAsset, mergedCurrentPayload, remote.data, remoteRequests, selections, t])
 
   const referenceKey = selections.find((item) => item.key === "btcPrice")
   const activeReferenceKey = referenceKey ? getCryptoWorkspaceSelectionId(referenceKey) : undefined
-  const workspaceLoading = loading || remote.isLoading || remote.isValidating
-  const workspaceError = data?.groups[0]?.series.length ? null : error ?? remote.error?.message ?? null
+  const workspaceLoading = loading || extraLocal.isLoading || extraLocal.isValidating || remote.isLoading || remote.isValidating
+  const workspaceError = data?.groups[0]?.series.length
+    ? null
+    : error ?? extraLocal.error?.message ?? remote.error?.message ?? null
 
   return (
     <div className="flex min-w-0 flex-col gap-2 lg:flex-row">
@@ -551,13 +597,13 @@ export function CryptoHistoryCompare({
           title={t("compare.workspace.title")}
           infoDescription={t("compare.workspace.help")}
           infoSource="OKX · CoinGecko · blockchain.info · DefiLlama · alternative.me · Deribit · Yahoo Finance · TradingView Lightweight Charts"
-          loading={workspaceLoading || !canRenderCharts}
+          loading={workspaceLoading}
           error={workspaceError}
           loadingLabel={t("compare.loading")}
           noDataLabel={t("chart.noData")}
           seriesCountLabel={t("compare.seriesCount")}
           expectedSeriesCount={selections.length}
-          maxSeriesPerPane={8}
+          maxSeriesPerPane={5}
           showFilterPanel={false}
           className={className}
         />
