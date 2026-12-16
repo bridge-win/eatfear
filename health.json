@@ -1,9 +1,7 @@
 {
-  "lastAttemptAt": "2026-12-16T04:47:31.392Z",
-  "lastSuccessAt": "2026-12-15T07:47:08.009Z",
-  "status": "failed",
-  "errors": [
-    "上游 HTTP 403"
-  ],
-  "runUrl": "https://github.com/bridge-win/eatfear/actions/runs/49721030112"
+  "lastAttemptAt": "2026-12-16T19:58:18.226Z",
+  "lastSuccessAt": "2026-12-16T20:01:25.282Z",
+  "status": "ok",
+  "errors": [],
+  "runUrl": "https://github.com/bridge-win/eatfear/actions/runs/49890899280"
 }
