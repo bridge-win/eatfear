@@ -537,7 +537,7 @@ export const SOURCE_ROADMAP: readonly SourceRoadmapItem[] = [
     id: "cftc-cot",
     title: "CFTC COT historical compressed",
     category: "futures_fundamental",
-    status: "planned",
+    status: "wired",
     url: "https://www.cftc.gov/MarketReports/CommitmentsofTraders/HistoricalCompressed/index.htm",
     useCase: {
       zh: "商业套保与 managed money 仓位分位，用于商品和金融期货拥挤判断。",
@@ -603,7 +603,7 @@ export const SOURCE_ROADMAP: readonly SourceRoadmapItem[] = [
     id: "coinmetrics-network",
     title: "Coin Metrics network and stablecoin metrics",
     category: "crypto_native",
-    status: "planned",
+    status: "wired",
     url: "https://docs.coinmetrics.io/",
     useCase: {
       zh: "实现市值、稳定币供给、网络活动和资产参考利率的高质量备选源。",
@@ -735,7 +735,7 @@ export const SOURCE_ROADMAP: readonly SourceRoadmapItem[] = [
     id: "coin-metrics",
     title: "Coin Metrics Network Data",
     category: "crypto_native",
-    status: "planned",
+    status: "wired",
     url: "https://coinmetrics.io/",
     useCase: {
       zh: "链上经济指标：已实现市值、矿工收入、交易量、供应分布和安全指标。",

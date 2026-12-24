@@ -78,7 +78,13 @@ test("low-is-supportive metrics flip their score and context metrics have none",
   assert.equal(reading({ polarity: 1 })?.score, 100)
   assert.equal(reading({ polarity: -1 })?.score, 0)
   assert.equal(reading({ axis: "context" })?.score, null)
-  assert.equal(pillarScore([reading({ polarity: 1 })!, reading({ polarity: -1 })!, reading({ axis: "context" })!]), 50)
+
+  const cheapness = { ...base, id: "a" }
+  const inverse = { ...base, id: "b", polarity: -1 as const }
+  const support = { ...base, id: "c", axis: "tailwind" as const }
+  const definitions = [cheapness, inverse, support]
+  const readings = definitions.map((definition) => toReading(definition, points, 1_460)!)
+  assert.equal(pillarScore(definitions, readings), 50, "metrics on another axis must not move the pillar score")
 })
 
 test("missing upstreams are reported instead of dropped", () => {

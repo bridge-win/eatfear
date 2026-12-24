@@ -7,13 +7,16 @@ const PAGE_SIZE = 10_000
 /** Next.js refuses to cache responses above 2 MB; three metrics keep a full daily history under that. */
 const METRICS_PER_REQUEST = 3
 
+/** Metrics of the newest day arrive at different times; the ones still pending are null. */
+type Row = Record<string, string | null>
+
 interface Page {
-  data?: Record<string, string>[]
+  data?: Row[]
   next_page_url?: string
 }
 
-async function fetchPages(url: string): Promise<Record<string, string>[]> {
-  const rows: Record<string, string>[] = []
+async function fetchPages(url: string): Promise<Row[]> {
+  const rows: Row[] = []
   let next: string | undefined = url
   while (next) {
     const page: Page | null = await fetchJson<Page>(next, { revalidate: 3_600, timeoutMs: 20_000 })
@@ -50,9 +53,10 @@ export async function fetchCoinMetrics<M extends string>(
       chunk.map((metric) => [
         metric,
         cleanSeries(
-          pages[index].flatMap((row) =>
-            row[metric] === undefined ? [] : [{ time: Date.parse(row.time), value: Number(row[metric]) }],
-          ),
+          pages[index].flatMap((row) => {
+            const value = row[metric]
+            return value && row.time ? [{ time: Date.parse(row.time), value: Number(value) }] : []
+          }),
         ),
       ]),
     ),

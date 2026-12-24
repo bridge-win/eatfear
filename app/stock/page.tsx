@@ -1,8 +1,12 @@
+import { BoardPage } from "@/components/board/board-page"
 import { StockDashboard } from "@/components/stock-dashboard"
 
-// Render the dashboard shell immediately; client effects load quotes + macro KPIs.
 export const dynamic = "force-static"
 
-export default function StockPage() {
-  return <StockDashboard />
+export default function Page() {
+  return (
+    <BoardPage board="stock">
+      <StockDashboard />
+    </BoardPage>
+  )
 }

@@ -8,6 +8,7 @@ on:
   push:
     paths:
       - "lib/board/**"
+      - "app/api/board/**"
       - "scripts/check-board-sources.ts"
       - ".github/workflows/board-source-check.yml"
   schedule:
@@ -38,6 +39,28 @@ jobs:
       - run: pnpm test
       - name: Load every board from live sources
         run: node scripts/check-board-sources.ts board-check
+      - name: Build the app and call every board route
+        if: always()
+        run: |
+          set -euo pipefail
+          pnpm build > build.log 2>&1 || { tail -n 60 build.log; exit 1; }
+          pnpm start -p 3111 > server.log 2>&1 &
+          for attempt in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3111/crypto && break; sleep 1; done
+          node -e '
+            import("./lib/board/registry.ts").then(async ({ BOARDS }) => {
+              const paths = Object.entries(BOARDS).flatMap(([board, { pillars }]) => pillars.map(({ id }) => `${board}/${id}`));
+              let failed = 0;
+              for (const path of [...paths, "crypto/overview", "crypto/metric/mvrv?range=max", "stock/metric/hySpread", "macro/metric/corePce"]) {
+                const started = Date.now();
+                const response = await fetch(`http://localhost:3111/api/board/${path}`);
+                const size = (await response.text()).length;
+                if (!response.ok) failed += 1;
+                console.log(`${response.status} ${path} ${Date.now() - started}ms ${Math.round(size / 1024)} KB`);
+              }
+              process.exit(failed ? 1 : 0);
+            });
+          '
+          grep -i "error\|fail" server.log | head -n 20 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

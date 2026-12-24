@@ -1,11 +1,11 @@
 import { DAY_MS, downsample, latestPercentile, trailingPercentile } from "./stats.ts"
-import type { MetricDefinition, MetricReading, PillarPayload, Point } from "./types.ts"
+import type { MetricAxis, MetricDefinition, MetricReading, PillarPayload, Point } from "./types.ts"
 
 const SPARK_DAYS = 365
 const SPARK_POINTS = 90
 const DETAIL_POINTS = 1_500
-/** Sources that only publish about six months still get a rank, labelled with the window it covers. */
-const SHORT_RANK_DAYS = 120
+/** Sources that publish only a few months still get a rank, labelled with the window it covers. */
+const SHORT_RANK_DAYS = 60
 
 export function orient(percentile: number | null, definition: MetricDefinition): number | null {
   if (percentile === null || definition.axis === "context") return null
@@ -63,8 +63,17 @@ export function buildMetricHistory(id: string, points: Point[], days: number | n
   }
 }
 
-/** Equal weight inside a pillar; metrics without a score (context, snapshots, short history) are left out. */
-export function pillarScore(readings: MetricReading[]): number | null {
-  const scores = readings.flatMap((reading) => (reading.score === null ? [] : [reading.score]))
+/** The axis most of a pillar's scored metrics share; cheapness and support are never averaged together. */
+export function pillarAxis(definitions: MetricDefinition[]): MetricAxis {
+  const counts = new Map<MetricAxis, number>()
+  for (const { axis } of definitions) if (axis !== "context") counts.set(axis, (counts.get(axis) ?? 0) + 1)
+  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "context"
+}
+
+/** Equal weight across metrics on the pillar's axis; context metrics, snapshots and short histories have no score. */
+export function pillarScore(definitions: MetricDefinition[], readings: MetricReading[]): number | null {
+  const axis = pillarAxis(definitions)
+  const counted = new Set(definitions.filter((definition) => definition.axis === axis).map((definition) => definition.id))
+  const scores = readings.flatMap((reading) => (reading.score === null || !counted.has(reading.id) ? [] : [reading.score]))
   return scores.length === 0 ? null : scores.reduce((sum, score) => sum + score, 0) / scores.length
 }

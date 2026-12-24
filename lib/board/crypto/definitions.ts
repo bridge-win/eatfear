@@ -383,7 +383,7 @@ export const CRYPTO_METRICS: MetricDefinition[] = [
     usage: { zh: "转负是流动性收缩的早期警告，2022 年熊市期间持续为负。", en: "A turn negative is an early warning of shrinking liquidity. It stayed negative through the 2022 bear market." },
   },
   {
-    id: "ssr", pillar: "flows", axis: "tailwind", polarity: -1, unit: "ratio", digits: 2, source: "Coin Metrics + DefiLlama", sourceUrl: "https://defillama.com/stablecoins",
+    id: "ssr", pillar: "flows", axis: "tailwind", polarity: -1, unit: "ratio", digits: 2, source: "Coin Metrics Community + DefiLlama", sourceUrl: "https://defillama.com/stablecoins",
     name: { zh: "稳定币供应比 SSR", en: "Stablecoin supply ratio" },
     formula: "BTC market cap / stablecoin supply",
     principle: { zh: "比值越低，稳定币相对比特币市值的购买力越强。", en: "The lower the ratio, the more stablecoin buying power there is relative to Bitcoin." },
@@ -493,14 +493,14 @@ export const CRYPTO_METRICS: MetricDefinition[] = [
     usage: { zh: "倒挂后快速转陡，历史上多见于衰退前后。", en: "A fast steepening after inversion has often come around recessions." },
   },
   {
-    id: "nasdaqCorrelation", pillar: "macro", axis: "context", polarity: 1, unit: "ratio", digits: 2, source: "Coin Metrics + Yahoo", sourceUrl: "https://finance.yahoo.com/",
+    id: "nasdaqCorrelation", pillar: "macro", axis: "context", polarity: 1, unit: "ratio", digits: 2, source: "Coin Metrics Community + Yahoo Finance", sourceUrl: "https://finance.yahoo.com/",
     name: { zh: "与纳指 60 日相关性", en: "60-day correlation with Nasdaq" },
     formula: "correlation of daily returns, BTC vs QQQ, 60 sessions",
     principle: { zh: "比特币当前是跟随科技股，还是走独立行情。", en: "Whether Bitcoin is trading like a tech stock or on its own story." },
     usage: { zh: "高于 0.5 时宏观指标权重应更高；接近 0 时看链上与资金流。", en: "Above 0.5, weigh macro more. Near 0, weigh on-chain and flows more." },
   },
   {
-    id: "btcGold90d", pillar: "macro", axis: "context", polarity: 1, unit: "percent", digits: 1, source: "Coin Metrics + Yahoo", sourceUrl: "https://finance.yahoo.com/",
+    id: "btcGold90d", pillar: "macro", axis: "context", polarity: 1, unit: "percent", digits: 1, source: "Coin Metrics Community + Yahoo Finance", sourceUrl: "https://finance.yahoo.com/",
     name: { zh: "BTC/黄金 90 日变化", en: "BTC/gold 90-day change" },
     formula: "(BTC / gold futures) / 90 days ago - 1",
     principle: { zh: "资金把比特币当作风险资产还是价值储存。", en: "Whether money treats Bitcoin as a risk asset or a store of value." },
@@ -509,7 +509,7 @@ export const CRYPTO_METRICS: MetricDefinition[] = [
 
   {
     id: "funding7d", pillar: "derivatives", axis: "stress", polarity: 1, unit: "percent", digits: 1,
-    source: "BitMEX", sourceUrl: "https://www.bitmex.com/api/explorer/#!/Funding/Funding_get",
+    source: "Kraken Futures", sourceUrl: "https://docs.kraken.com/api/docs/futures-api/trading/historical-funding-rates",
     name: { zh: "资金费率（7 日年化）", en: "Funding rate, 7-day annualised" },
     formula: "7-day average 8h funding x 3 x 365",
     reference: { bottom: 0, top: 30 },
@@ -531,7 +531,7 @@ export const CRYPTO_METRICS: MetricDefinition[] = [
     usage: { zh: "涨幅远超价格涨幅时较脆弱；大幅下降通常意味着清算已完成大半。", en: "Growth far beyond price is fragile. A sharp drop usually means most of the flush is done." },
   },
   {
-    id: "oiToMcap", pillar: "derivatives", axis: "stress", polarity: 1, unit: "percent", digits: 3, source: "OKX + Coin Metrics", sourceUrl: "https://www.okx.com/docs-v5/en/#trading-statistics-rest-api",
+    id: "oiToMcap", pillar: "derivatives", axis: "stress", polarity: 1, unit: "percent", digits: 3, source: "OKX + Coin Metrics Community", sourceUrl: "https://www.okx.com/docs-v5/en/#trading-statistics-rest-api",
     name: { zh: "杠杆率（未平仓/市值）", en: "Leverage ratio" },
     formula: "OKX open interest / BTC market cap",
     principle: { zh: "剔除价格影响后的杠杆水平。", en: "Leverage after removing the effect of price." },
@@ -577,7 +577,7 @@ export const CRYPTO_METRICS: MetricDefinition[] = [
     usage: { zh: "用于确定仓位：波动翻倍时，同样风险预算的仓位应减半。", en: "Use it to size positions: if volatility doubles, halve the position for the same risk." },
   },
   {
-    id: "vrp", pillar: "volatility", axis: "stress", polarity: 1, unit: "number", digits: 1, source: "Deribit + Coin Metrics", sourceUrl: "https://docs.deribit.com/",
+    id: "vrp", pillar: "volatility", axis: "stress", polarity: 1, unit: "number", digits: 1, source: "Deribit + Coin Metrics Community", sourceUrl: "https://docs.deribit.com/",
     name: { zh: "波动率风险溢价", en: "Volatility risk premium" },
     formula: "DVOL - 30-day realised volatility",
     reference: { bottom: 0 },
@@ -664,7 +664,7 @@ export const CRYPTO_METRICS: MetricDefinition[] = [
     usage: { zh: "低于 0.5 为矿工困境。减半会机械性地把它砍半，减半后一年内需谨慎解读。", en: "Below 0.5 is miner distress. A halving cuts it in half mechanically, so read it carefully for a year afterwards." },
   },
   {
-    id: "costRatio", pillar: "miners", axis: "valuation", polarity: 1, unit: "ratio", digits: 2, source: "Coin Metrics + model", sourceUrl: "https://ccaf.io/cbnsi/cbeci",
+    id: "costRatio", pillar: "miners", axis: "valuation", polarity: 1, unit: "ratio", digits: 2, source: "Coin Metrics Community + model", sourceUrl: "https://ccaf.io/cbnsi/cbeci",
     name: { zh: "价格 / 估算生产成本", en: "Price / estimated production cost" },
     formula: "price / (network power cost per BTC x 1.8); 21 J/TH, $0.05/kWh",
     reference: { bottom: 1 },

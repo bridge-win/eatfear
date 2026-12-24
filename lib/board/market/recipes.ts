@@ -97,7 +97,7 @@ export const MARKET_RECIPES: Record<string, Recipe> = {
   },
   tobinQ: async ({ fred }) => {
     const [equities, netWorth] = await Promise.all([fred("NCBEILQ027S"), fred("TNWMVBSNNCB")])
-    return combine(equities, carryForward(netWorth, equities, DAYS_TO_NEXT_QUARTERLY), (value, worth) => value / 1_000 / worth)
+    return combine(equities, carryForward(netWorth, equities, DAYS_TO_NEXT_QUARTERLY), (value, worth) => value / worth)
   },
 
   vix: quote("^VIX"),

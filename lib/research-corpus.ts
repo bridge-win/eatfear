@@ -325,10 +325,11 @@ export const CORE_SOURCE_GROUPS: readonly SourceGroup[] = [
   { id: "deribit", title: "Deribit options data", status: "wired", url: "https://docs.deribit.com/", useCase: "DVOL, options OI, max-pain style expiry surfaces, and volatility regimes." },
   { id: "glassnode", title: "Glassnode metric guides/API", status: "planned", url: "https://docs.glassnode.com/", useCase: "MVRV, SOPR, NUPL, HODL waves, Puell, Reserve Risk, and accumulation signals." },
   { id: "cryptoquant", title: "CryptoQuant BTC market/on-chain metrics", status: "planned", url: "https://cryptoquant.com/asset/btc/summary", useCase: "Exchange flows, reserves, Coinbase premium, miner flows, SSR, and cohort ratios." },
-  { id: "coinmetrics", title: "Coin Metrics network and market data", status: "planned", url: "https://docs.coinmetrics.io/", useCase: "Realized cap, stablecoin aggregates, supply, network activity, and market reference rates." },
+  { id: "coinmetrics", title: "Coin Metrics network and market data", status: "wired", url: "https://docs.coinmetrics.io/", useCase: "Realized cap, stablecoin aggregates, supply, network activity, and market reference rates." },
   { id: "kaiko", title: "Kaiko market depth and liquidity feeds", status: "research", url: "https://docs.kaiko.com/", useCase: "Bid-ask spreads, 1%-2% market depth, slippage, and venue liquidity quality." },
   { id: "farside-coinshares", title: "Farside and CoinShares flow reports", status: "research", url: "https://farside.co.uk/btc/", useCase: "Daily BTC ETF flows, issuer breadth, GBTC drag, and weekly fund-flow confirmation." },
-  { id: "sec-cftc", title: "SEC EDGAR and CFTC COT", status: "planned", url: "https://data.sec.gov/", useCase: "Filings, company facts, insider events, and futures positioning for stock/macro signals." },
+  { id: "cftc-cot", title: "CFTC COT", status: "wired", url: "https://publicreporting.cftc.gov/", useCase: "CME Bitcoin futures positioning of asset managers and leveraged funds." },
+  { id: "sec-edgar", title: "SEC EDGAR", status: "planned", url: "https://data.sec.gov/", useCase: "Filings, company facts, and insider events for stock signals." },
 ] as const
 
 const REVIEWED_EQUITY_MACRO_PAPER_COUNT = 75

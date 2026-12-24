@@ -100,9 +100,9 @@ export function MethodologyDashboard() {
           <header className="max-w-4xl">
             <div className="flex items-center gap-2">
               <BookOpen className="h-5 w-5 text-primary" />
-              <h1 className="text-xl font-bold tracking-tight">
+              <h2 className="text-xl font-bold tracking-tight">
                 {locale === "zh" ? "交易机会方法论" : "Trading Opportunity Methodology"}
-              </h1>
+              </h2>
             </div>
             <p className="mt-1 text-xs leading-5 text-muted-foreground">
               {locale === "zh"

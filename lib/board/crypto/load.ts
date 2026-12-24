@@ -1,7 +1,7 @@
 import { fetchBitcoinEtfFlowHistory } from "../../data-sources/coinglass.ts"
 import { fetchCoinMetrics } from "../sources/coinmetrics.ts"
 import { fetchDvol, fetchFuturesBasis, fetchOptionQuotes, summarizeOptions } from "../sources/deribit.ts"
-import { fetchBitmexFunding, fetchCoinbaseDaily, fetchOkxDailyUtc, fetchOkxPositioning } from "../sources/exchanges.ts"
+import { fetchCoinbaseDaily, fetchOkxDailyUtc, fetchOkxPositioning, fetchPerpFunding } from "../sources/exchanges.ts"
 import { fetchFred } from "../sources/fred.ts"
 import {
   fetchCmeBitcoinCot, fetchDefiTvl, fetchDexVolume, fetchFearGreed, fetchStablecoinSupply, fetchWikipediaViews,
@@ -16,7 +16,6 @@ import {
 
 /** Long enough for a four-year rank on every date of a four-year chart. */
 const PREMIUM_DAYS = 1_500
-const FUNDING_DAYS = 1_825
 
 const SPOT_ETFS = ["IBIT", "FBTC", "ARKB", "BITB", "GBTC", "BTC", "HODL"]
 
@@ -146,7 +145,7 @@ export const CRYPTO_LOADERS: Record<string, () => Promise<SeriesMap>> = {
   async derivatives() {
     const [cap, funding8hPct, positioning, basis] = await Promise.all([
       btc("CapMrktCurUSD"),
-      fetchBitmexFunding(FUNDING_DAYS),
+      fetchPerpFunding(),
       fetchOkxPositioning("BTC"),
       fetchFuturesBasis(),
     ])

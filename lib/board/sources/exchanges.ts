@@ -46,38 +46,33 @@ export async function fetchOkxDailyUtc(instId: string, days: number): Promise<Po
   return toDaily(pages.flatMap((page) => (page?.data ?? []).map((row) => ({ time: Number(row[0]), value: Number(row[4]) }))))
 }
 
-const BITMEX_PAGE = 500
-const FUNDINGS_PER_DAY = 3
-
-/** Perpetual funding since 2016 without a key. Returned as the daily average 8-hour rate in percent. */
-export async function fetchBitmexFunding(days: number, symbol = "XBTUSD"): Promise<Point[]> {
-  const pageDays = Math.floor(BITMEX_PAGE / FUNDINGS_PER_DAY)
-  const pageMs = pageDays * DAY_MS
-  const now = Date.now()
-  const firstPage = Math.floor((now - days * DAY_MS) / pageMs)
-  const lastPage = Math.floor(now / pageMs)
-  const pages = await Promise.all(
-    Array.from({ length: lastPage - firstPage + 1 }, (_, index) => {
-      const start = (firstPage + index) * pageMs
-      const end = start + pageMs - 1
-      const query = new URLSearchParams({
-        symbol,
-        count: String(BITMEX_PAGE),
-        startTime: new Date(start).toISOString(),
-        endTime: new Date(end).toISOString(),
-      })
-      return fetchJson<{ timestamp: string; fundingRate: number }[]>(`https://www.bitmex.com/api/v1/funding?${query}`, {
-        revalidate: end < now ? 604_800 : 1_800,
-        timeoutMs: 12_000,
-      })
-    }),
-  )
+function dailyMean(rows: Point[]): Point[] {
   const byDay = new Map<number, number[]>()
-  for (const row of pages.flatMap((page) => page ?? [])) {
-    const day = Math.floor(Date.parse(row.timestamp) / DAY_MS) * DAY_MS
-    byDay.set(day, [...(byDay.get(day) ?? []), row.fundingRate * 100])
+  for (const { time, value } of cleanSeries(rows)) {
+    const day = Math.floor(time / DAY_MS) * DAY_MS
+    byDay.set(day, [...(byDay.get(day) ?? []), value])
   }
-  return cleanSeries([...byDay].map(([time, rates]) => ({ time, value: rates.reduce((sum, rate) => sum + rate, 0) / rates.length })))
+  return [...byDay].map(([time, values]) => ({ time, value: values.reduce((sum, value) => sum + value, 0) / values.length }))
+}
+
+/**
+ * Perpetual funding as the daily average 8-hour rate in percent. Kraken returns its full hourly history in one keyless
+ * call and serves US regions, where Binance and Bybit refuse requests; OKX covers the last three months if it fails.
+ */
+export async function fetchPerpFunding(): Promise<Point[]> {
+  const kraken = await fetchJson<{ rates?: { timestamp: string; relativeFundingRate: number }[] }>(
+    "https://futures.kraken.com/derivatives/api/v3/historical-funding-rates?symbol=PF_XBTUSD",
+    // Larger than the 2 MB data-cache limit; the route's CDN cache absorbs repeat visits.
+    { revalidate: 0, timeoutMs: 20_000 },
+  )
+  const hourly = (kraken?.rates ?? []).map((row) => ({ time: Date.parse(row.timestamp), value: row.relativeFundingRate * 8 * 100 }))
+  if (hourly.length > 0) return dailyMean(hourly)
+
+  const okx = await fetchJson<{ data?: { fundingTime: string; realizedRate: string }[] }>(
+    "https://www.okx.com/api/v5/public/funding-rate-history?instId=BTC-USDT-SWAP&limit=400",
+    { revalidate: 1_800, timeoutMs: 12_000 },
+  )
+  return dailyMean((okx?.data ?? []).map((row) => ({ time: Number(row.fundingTime), value: Number(row.realizedRate) * 100 })))
 }
 
 async function fetchOkxStat(path: string, params: Record<string, string>): Promise<string[][]> {

@@ -6,6 +6,10 @@ A multi-asset intelligence platform for monitoring crypto and equity markets, de
 
 The `/crypto` page now separates two-day, two-week and two-month spot plans. See [the review and operating plan](docs/btc-review-2026-09-12.md), [the frozen framework](docs/btc-signal-framework.md), and [the cost-aware validation](public/research/btc-plan-validation.json). The initial grouped-weight models did **not** pass validation. They are research observations, not validated buy instructions. Historical static evidence predates the corrected execution ledger and is marked for re-audit.
 
+## Signal boards
+
+`/crypto`, `/stock` and `/macro` open on a signal board: 78, 33 and 45 metrics by default, each with its history, rank against its own past, logic, use and source. `/home` summarises all three. Method, research and data sources: [docs/signal-board.md](docs/signal-board.md). The earlier dashboards are one tab away.
+
 ## Core Features
 
 ### Crypto Dashboard
@@ -89,6 +93,11 @@ All data sources used without API keys (OKX, Binance, Yahoo Finance, CoinGecko f
 | mempool.space | None | BTC hashrate |
 | Deribit | None | Options OI, DVOL, put/call ratio |
 | DefiLlama | None | Stablecoin market cap, DeFi TVL |
+| Coin Metrics Community | None (CC BY-NC 4.0) | MVRV, realized cap, exchange flows, miners |
+| CFTC | None | CME Bitcoin futures positioning |
+| Kraken Futures | None | Perpetual funding history |
+| Coinbase | None | US spot premium |
+| Wikimedia | None | Public attention |
 | CoinGecko | Optional | ATH distance, market cap |
 | CoinGlass | Optional key | Bitcoin ETF flows, exchange balances |
 
@@ -96,6 +105,9 @@ All data sources used without API keys (OKX, Binance, Yahoo Finance, CoinGecko f
 
 | Route | Description |
 |-------|-------------|
+| `/api/board/{crypto,stock,macro}/{group}` | Metric readings, ranks and sparklines for one group |
+| `/api/board/{board}/metric/{id}?range=1y,4y,max` | Full history and rank history of one metric |
+| `/api/board/crypto/overview` | Bitcoin regime, track record and price ladder |
 | `/api/crypto/history-compare` | Multi-series history for overlay charts |
 | `/api/crypto/cycle-position` | Mayer Multiple, Hash Ribbon, Puell Multiple |
 | `/api/crypto/black-swan` | 10-factor Black Swan Opportunity score |
