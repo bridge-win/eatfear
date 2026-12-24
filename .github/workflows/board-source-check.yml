@@ -1,0 +1,46 @@
+name: Board Source Check
+
+# Development sandboxes and Vercel previews cannot reach every market-data host,
+# and an upstream that changes shape shows up as a quietly missing card. This runs
+# the real adapters against the live sources and lists coverage for every metric.
+
+on:
+  push:
+    paths:
+      - "lib/board/**"
+      - "scripts/check-board-sources.ts"
+      - ".github/workflows/board-source-check.yml"
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: board-source-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.12.1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - name: Load every board from live sources
+        run: node scripts/check-board-sources.ts board-check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: board-check
+          path: board-check
+          retention-days: 7

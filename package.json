@@ -11,12 +11,13 @@
     "dev": "next dev --turbopack -p 3111",
     "dev:webpack": "next dev -p 3111",
     "lint": "eslint .",
-    "test": "node --test lib/crypto-trade-plan.test.ts lib/crypto-quant-features.test.ts lib/crypto-series-workspace.test.ts lib/china-snapshot-meta.test.ts lib/market-manipulation-metrics.test.ts lib/smart-money/*.test.ts lib/discover/*.test.ts lib/research/*.test.ts lib/history-order.test.ts",
+    "test": "node --test lib/crypto-trade-plan.test.ts lib/crypto-quant-features.test.ts lib/crypto-series-workspace.test.ts lib/china-snapshot-meta.test.ts lib/market-manipulation-metrics.test.ts lib/smart-money/*.test.ts lib/discover/*.test.ts lib/research/*.test.ts lib/board/*.test.ts lib/history-order.test.ts",
     "start": "next start",
     "deploy": "vercel deploy --prod -y",
     "deploy:preview": "vercel deploy -y",
     "deploy:prod": "vercel deploy --prod -y",
-    "research:btc": "node scripts/backtest-btc-plan.ts"
+    "research:btc": "node scripts/backtest-btc-plan.ts",
+    "check:board": "node scripts/check-board-sources.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -56,6 +57,7 @@
     "cmdk": "1.0.4",
     "date-fns": "4.1.0",
     "embla-carousel-react": "8.5.1",
+    "geist": "1.7.0",
     "input-otp": "1.4.1",
     "lightweight-charts": "^5.2.0",
     "lucide-react": "^0.454.0",
@@ -67,6 +69,7 @@
     "react-hook-form": "^7.60.0",
     "react-resizable-panels": "^2.1.7",
     "recharts": "2.15.4",
+    "simple-statistics": "^7.12.1",
     "sonner": "^1.7.4",
     "swr": "^2.4.1",
     "tailwind-merge": "^3.3.1",
