@@ -318,7 +318,7 @@ export const CRYPTO_METRICS: MetricDefinition[] = [
     formula: "7-day sum of (exchange inflow - exchange outflow)",
     reference: { top: 0 },
     principle: { zh: "正值表示更多币进入交易所准备出售。", en: "Positive values mean more coins are arriving where they can be sold." },
-    usage: { zh: "价格下跌叠加大额净流入，通常是恐慌抛售。", en: "Large net inflows during a price drop usually mean panic selling." },
+    usage: { zh: "价格下跌叠加大额净流入，通常是恐慌抛售。各家对交易所地址的归类不同，总量会有出入，请看方向。", en: "Large net inflows during a price drop usually mean panic selling. Providers label exchange addresses differently, so trust the direction more than the total." },
   },
 
   {

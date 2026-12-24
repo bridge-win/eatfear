@@ -92,7 +92,8 @@ export async function fetchDefiTvl(): Promise<Point[]> {
 export async function fetchDexVolume(): Promise<Point[]> {
   const payload = await fetchJson<{ totalDataChart?: [number, number][] }>(
     "https://api.llama.fi/overview/dexs?excludeTotalDataChart=false&excludeTotalDataChartBreakdown=true&dataType=dailyVolume",
-    { revalidate: 3_600, timeoutMs: 15_000 },
+    // Larger than the 2 MB data-cache limit; the route's CDN cache absorbs repeat visits.
+    { revalidate: 0, timeoutMs: 15_000 },
   )
   return toDaily((payload?.totalDataChart ?? []).map(([time, value]) => ({ time: time * 1_000, value })))
 }

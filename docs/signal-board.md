@@ -35,17 +35,17 @@ Written 24 December 2026. Covers `/crypto`, `/stock`, `/macro`, `/home` and `/me
 5. **Other groups confirm or contradict.** They have their own scores and never change the headline.
 6. **Gaps are shown.** A metric whose source fails is listed as missing.
 
-### Track record, May 2015 to May 2026
+### Track record, May 2015 to December 2026
 
-From the Coin Metrics public archive. The live page recomputes this table on every refresh.
+Computed from live data on 24 December 2026. The page recomputes this table on every refresh.
 
 | State | Visits | 90-day median | 90-day wins | 1-year median | 1-year wins | Typical worst dip in the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| Cheap and strengthening | 10 | +20% | 85% | +144% | 100% | -7% |
-| Cheap but still weakening | 15 | +10% | 59% | +102% | 86% | -15% |
-| Expensive but still rising | 12 | +12% | 62% | +50% | 67% | -20% |
-| Expensive and weakening | 16 | -7% | 42% | -22% | 33% | -52% |
-| All days | - | +10% | 61% | +85% | 75% | -18% |
+| Cheap and strengthening | 11 | +19% | 79% | +143% | 100% | -7% |
+| Cheap but still weakening | 16 | +9% | 58% | +99% | 84% | -17% |
+| Expensive but still rising | 13 | +12% | 62% | +29% | 62% | -21% |
+| Expensive and weakening | 16 | -7% | 42% | -26% | 29% | -49% |
+| All days | - | +10% | 60% | +74% | 71% | -19% |
 
 Limits: days inside a state overlap, so the real sample is the number of visits. The period covers fewer than three cycles of an asset that mostly rose. Fees and slippage are not included. This is a description of the past, not a trading rule.
 
@@ -56,7 +56,7 @@ Limits: days inside a state overlap, so the real sample is the number of visits.
 | Coin Metrics Community | No | MVRV, realized cap, exchange balances and flows, miners, addresses | CC BY-NC 4.0: attribution required, **commercial use needs a licence** |
 | CFTC COT | No | CME asset manager and hedge fund positioning | Weekly, 3-day lag |
 | Coinbase + OKX | No | Coinbase premium, adjusted for the USDT price | Both at the 00:00 UTC close |
-| Kraken Futures | No | Funding rate history | Serves US regions; Binance does not |
+| Kraken Futures | No | Funding rate history | About one year of history; serves US regions, where Binance does not |
 | OKX statistics | No | Open interest, taker ratio, long/short ratio | About 180 days only |
 | Deribit | No | DVOL, skew, term structure, max pain, futures basis | Surface metrics are snapshots |
 | DefiLlama | No | Stablecoins, TVL, DEX volume | |
