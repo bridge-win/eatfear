@@ -1,8 +1,12 @@
+import { BoardPage } from "@/components/board/board-page"
 import { MacroDashboard } from "@/components/macro-dashboard"
 
-// Render the dashboard shell immediately; the client effect fetches `/api/macro`.
 export const dynamic = "force-static"
 
-export default function MacroPage() {
-  return <MacroDashboard />
+export default function Page() {
+  return (
+    <BoardPage board="macro">
+      <MacroDashboard />
+    </BoardPage>
+  )
 }

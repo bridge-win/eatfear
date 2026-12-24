@@ -17,6 +17,7 @@ import {
   type UTCTimestamp,
   type WhitespaceData,
 } from "lightweight-charts"
+import { useTheme } from "next-themes"
 import { RefreshCw } from "lucide-react"
 
 import { InfoPopover } from "@/components/info-popover"
@@ -136,7 +137,9 @@ export interface AlignedHistoryCompareProps {
 const toUtc = (ms: number) => Math.floor(ms / 1000) as UTCTimestamp
 const LWC_VALUE_CAP = 8.9e13
 const COMPACT_WIDTH = 560
-const MAX_SERIES_PER_PANE = 2
+/** Raw series share one price scale, so a second line with a different unit would be drawn flat. */
+const MAX_SERIES_PER_PANE = 1
+const DEFAULT_PANES_PER_PAGE = 40
 const DAY_MS = 24 * 60 * 60 * 1000
 const DESKTOP_TIME_LABEL_COUNT = 5
 const COMPACT_TIME_LABEL_COUNT = 3
@@ -596,6 +599,7 @@ export function AlignedHistoryCompare({
   showFilterPanel = true,
   className,
 }: AlignedHistoryCompareProps) {
+  const { resolvedTheme } = useTheme()
   const cardRef = useRef<HTMLDivElement | null>(null)
   const gridRef = useRef<HTMLDivElement | null>(null)
   const loadMoreRef = useRef<HTMLDivElement | null>(null)
@@ -608,7 +612,7 @@ export function AlignedHistoryCompare({
   const [renderedPaneCount, setRenderedPaneCount] = useState(0)
   const [enabledGroups, setEnabledGroups] = useState<Set<string> | null>(null)
   const [page, setPage] = useState(0)
-  const [panesPerPage, setPanesPerPage] = useState<number>(20)   // Infinity = 显示全部
+  const [panesPerPage, setPanesPerPage] = useState<number>(DEFAULT_PANES_PER_PAGE)   // Infinity = 显示全部
   const [filterOpen, setFilterOpen] = useState(false)
   const [sortMode, setSortMode] = useState<"corr" | "importance">("corr")
   // Pinned groups render first, in this order; persisted so a curated watch order sticks.
@@ -767,7 +771,7 @@ export function AlignedHistoryCompare({
     if (!gridRef.current || !data || renderedSeriesCount === 0 || timeline.length === 0) return
     const grid = gridRef.current
 
-    const isDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false
+    const isDark = resolvedTheme !== "light"
     const textColor = isDark ? "rgba(248,250,252,0.96)" : "rgba(15,23,42,0.96)"
     const axisColor = isDark ? "rgba(203,213,225,0.42)" : "rgba(71,85,105,0.38)"
     const gridColor = isDark ? "rgba(148,163,184,0.10)" : "rgba(148,163,184,0.14)"
@@ -928,12 +932,9 @@ export function AlignedHistoryCompare({
           }
           return
         }
-        const sourcePane = panes[sourceIndex]
-        const gridRect = grid.getBoundingClientRect()
-        const paneRect = sourcePane.containerEl.getBoundingClientRect()
         const nextHoverState = {
           time: param.time,
-          x: paneRect.left - gridRect.left + param.point.x,
+          x: param.point.x,
         }
         setHoverState((previous) => {
           if (previous && previous.time === nextHoverState.time && previous.x === nextHoverState.x) return previous
@@ -960,7 +961,7 @@ export function AlignedHistoryCompare({
       chartsRef.current = []
       for (const pane of panes) pane.chart.remove()
     }
-  }, [data, isCompact, renderedGroups, renderedSeriesCount, timeline])
+  }, [data, isCompact, renderedGroups, renderedSeriesCount, resolvedTheme, timeline])
 
   useEffect(() => {
     for (const pane of chartsRef.current) {
@@ -1015,7 +1016,6 @@ export function AlignedHistoryCompare({
 
     const gridRect = grid.getBoundingClientRect()
     const tooltipWidth = Math.min(isCompact ? 260 : 340, Math.max(180, gridRect.width - 8))
-    const left = Math.min(Math.max(hoverState.x + 8, 4), Math.max(4, gridRect.width - tooltipWidth - 4))
     const hoverTime = formatHoverTime(hoverState.time)
 
     return chartsRef.current.flatMap((pane) => {
@@ -1036,6 +1036,8 @@ export function AlignedHistoryCompare({
       if (items.length === 0) return []
 
       const paneRect = pane.containerEl.getBoundingClientRect()
+      const paneLeft = paneRect.left - gridRect.left
+      const left = paneLeft + Math.min(Math.max(hoverState.x + 8, 4), Math.max(4, paneRect.width - tooltipWidth - 4))
       return [
         {
           key: pane.paneIndex,
@@ -1125,7 +1127,13 @@ export function AlignedHistoryCompare({
           />}
           <div className="min-w-0 flex-1">
           <Pager page={safePage} pageCount={pageCount} panesPerPage={panesPerPage} onPage={setPage} onPanesPerPage={setPanesPerPage} paneCount={allPanes.length} />
-          <div ref={gridRef} className="relative flex flex-col gap-px sm:gap-0.5">
+          <div
+            ref={gridRef}
+            className={cn(
+              "relative grid grid-cols-1 gap-px sm:gap-0.5",
+              maxSeriesPerPane === 1 && !isCompact && "grid-cols-2 gap-x-6 sm:gap-x-6",
+            )}
+          >
             {renderedGroups.map((group) => (
               <section
                 key={group.paneIndex}
@@ -1140,7 +1148,10 @@ export function AlignedHistoryCompare({
                 )}
                 <div
                   data-history-pane-legend
-                  className="mb-px grid grid-cols-1 items-center gap-x-1.5 gap-y-1 sm:grid-cols-2 sm:gap-y-px"
+                  className={cn(
+                    "mb-px grid grid-cols-1 items-center gap-x-1.5 gap-y-1 sm:gap-y-px",
+                    group.specs.length > 1 && "sm:grid-cols-2",
+                  )}
                 >
                   {group.specs.map((spec) => {
                     const summary = summaries.get(spec.key)
