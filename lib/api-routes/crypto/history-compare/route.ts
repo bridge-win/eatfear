@@ -9,6 +9,7 @@ import {
 } from "@/lib/data-sources/blockchain-info-charts"
 import { fetchStablecoinMarketCap, fetchDefiTvl } from "@/lib/data-sources/defillama"
 import { fetchMempoolHashrateHistory } from "@/lib/data-sources/mempool"
+import { fetchDvol } from "@/lib/board/sources/deribit"
 import { fetchYahooSeries } from "@/lib/data-sources/yahoo"
 import { fetchBitcoinEtfFlowHistory, fetchCoinglassLiquidationHistory } from "@/lib/data-sources/coinglass"
 import { fetchBinanceFundingHistory, fetchBinanceFuturesKlines, type BinanceInterval } from "@/lib/data-sources/binance-futures"
@@ -1007,17 +1008,11 @@ async function okxLiquidationDaily(
 
 /* Deribit BTC DVOL daily close — single-asset implied-volatility index. */
 async function deribitDvolDaily(rangeDays: number, window?: FetchWindow): Promise<RawPoint[]> {
-  const end = window ? Math.min(window.endMs, Date.now()) : Date.now()
-  const start = window ? window.startMs - 30 * DAY_MS : end - (rangeDays + 30) * DAY_MS
-  const payload = await fetchJson<{
-    result?: { data?: [number, number, number, number, number][] }
-  }>(
-    `https://www.deribit.com/api/v2/public/get_volatility_index_data?currency=BTC&resolution=1D&start_timestamp=${start}&end_timestamp=${end}`,
-    { revalidate, timeoutMs: 15_000 },
-  )
-  return (payload?.result?.data ?? [])
-    .map((row) => ({ timestamp: Number(row[0]), value: Number(row[4]) }))
-    .filter((p) => Number.isFinite(p.timestamp) && Number.isFinite(p.value))
+  const end = window ? window.endMs : Date.now()
+  const start = (window ? window.startMs : end - rangeDays * DAY_MS) - 30 * DAY_MS
+  return (await fetchDvol())
+    .filter((point) => point.time >= start && point.time <= end)
+    .map((point) => ({ timestamp: point.time, value: point.value }))
 }
 
 async function yahooPoints(symbol: string, range: TimeRangeOption): Promise<RawPoint[]> {

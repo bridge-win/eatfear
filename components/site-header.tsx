@@ -154,7 +154,7 @@ export function SiteHeader() {
               <button
                 type="button"
                 aria-label={t("nav.menu")}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:hidden"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden"
               >
                 <Menu className="h-4.5 w-4.5" />
               </button>
@@ -203,7 +203,7 @@ export function SiteHeader() {
           </Link>
         </div>
 
-        <nav className="hidden flex-wrap items-center gap-2 md:flex">
+        <nav className="hidden min-w-0 items-center overflow-x-auto xl:gap-0.5 [scrollbar-width:none] lg:flex">
           {navItems.map((item) => {
             const isActive = activeHref === item.href
             return (
@@ -215,7 +215,7 @@ export function SiteHeader() {
                 onPointerDown={(event) => handlePointerDown(event, item.href)}
                 onClick={(event) => navigate(event, item.href)}
                 className={cn(
-                  "rounded-full px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+                  "shrink-0 whitespace-nowrap rounded-full px-2 py-1.5 text-sm font-medium xl:px-2.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
                   isActive && "bg-foreground text-background hover:bg-foreground hover:text-background",
                 )}
               >
@@ -225,7 +225,7 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex shrink-0 items-center justify-end gap-2">
           <CommandPalette />
           <FontSizeToggle />
           <ThemeToggle />
