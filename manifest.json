@@ -1,7 +1,16 @@
 {
   "schemaVersion": 1,
-  "current": "cn-20261225-54e5da1fd088",
+  "current": "cn-20261228-0ab6616100ed",
   "snapshots": [
+    {
+      "snapshotId": "cn-20261228-0ab6616100ed",
+      "file": "snapshots/cn-20261228-0ab6616100ed.json.gz",
+      "sha256": "760e4aaacc2825535e38d7297fb7ca6436f76ea107ebda435c781bf0e9e68dff",
+      "compressedBytes": 1179219,
+      "uncompressedBytes": 6930169,
+      "tradeDate": "2026-12-28",
+      "fetchedAt": "2026-12-28T20:55:40.580Z"
+    },
     {
       "snapshotId": "cn-20261225-54e5da1fd088",
       "file": "snapshots/cn-20261225-54e5da1fd088.json.gz",
@@ -55,15 +64,6 @@
       "uncompressedBytes": 6992113,
       "tradeDate": "2026-12-18",
       "fetchedAt": "2026-12-18T16:23:25.141Z"
-    },
-    {
-      "snapshotId": "cn-20261217-74146ef603d0",
-      "file": "snapshots/cn-20261217-74146ef603d0.json.gz",
-      "sha256": "d080aab8ac58b5df4ec984b6bdea152b6babea0a16fa8909112ebb8cce3b1f6c",
-      "compressedBytes": 1178514,
-      "uncompressedBytes": 6926431,
-      "tradeDate": "2026-12-17",
-      "fetchedAt": "2026-12-17T16:44:19.956Z"
     }
   ]
 }
